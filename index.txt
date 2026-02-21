@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synthéseis - Membresías Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --color-bg: #0a0a0a;
+            --color-card: #111111;
+            --color-card-hover: #1a1a1a;
+            --color-text: #ffffff;
+            --color-text-muted: #888888;
+            --color-accent: #c9a962;
+            --color-accent-light: #e0c078;
+            --color-success: #22c55e;
+            --color-border: #2a2a2a;
+            --font-primary: 'Inter', sans-serif;
+            --font-display: 'Playfair Display', serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: clamp(14px, 1vw + 0.5rem, 16px);
+        }
+
+        body {
+            font-family: var(--font-primary);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Background ambient effect */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ambient-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 50% 50%, rgba(201, 169, 98, 0.03) 0%, transparent 50%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Layout Structure */
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            padding: clamp(1rem, 3vw, 2rem);
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            pointer-events: none;
+        }
+
+        /* Grid Layout - Bento Style */
+        .memberships-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: clamp(1rem, 2vw, 1.5rem);
+            align-items: stretch;
+        }
+
+        @media (min-width: 1024px) {
+            .memberships-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1400px) {
+            .memberships-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* Card Base Styles */
+        .membership-card {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: clamp(16px, 2vw, 24px);
+            padding: clamp(1.5rem, 3vw, 2rem);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .membership-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+        }
+
+        .membership-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(201, 169, 98, 0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(201, 169, 98, 0.1);
+        }
+
+        /* Featured Card */
+        .membership-card.featured {
+            background: linear-gradient(145deg, #151515 0%, #0f0f0f 100%);
+            border-color: var(--color-accent);
+            box-shadow: 0 0 40px rgba(201, 169, 98, 0.1);
+        }
+
+        .membership-card.featured::after {
+            content: 'Más Popular';
+            position: absolute;
+            top: 1rem;
+            right: -2rem;
+            background: var(--color-accent);
+            color: #000;
+            padding: 0.25rem 3rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transform: rotate(45deg);
+            box-shadow: 0 2px 10px rgba(201, 169, 98, 0.3);
+        }
+
+        /* Premium Card */
+        .membership-card.premium {
+            background: linear-gradient(145deg, #1a150f 0%, #0f0d0a 100%);
+            border-color: var(--color-accent);
+            border-width: 2px;
+            box-shadow: 0 0 60px rgba(201, 169, 98, 0.15), inset 0 1px 0 rgba(201, 169, 98, 0.1);
+        }
+
+        .membership-card.premium .card-icon {
+            color: var(--color-accent);
+        }
+
+        /* Card Header */
+        .card-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .card-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--color-text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .card-badge i {
+            color: var(--color-accent);
+        }
+
+        .card-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.25rem, 3vw, 1.5rem);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--color-text);
+        }
+
+        .card-subtitle {
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+            line-height: 1.5;
+        }
+
+        /* Pricing Section */
+        .price-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .price-label {
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .price-original {
+            font-size: 1rem;
+            color: var(--color-text-muted);
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .price-current {
+            font-size: clamp(2rem, 4vw, 2.5rem);
+            font-weight: 800;
+            color: var(--color-text);
+            letter-spacing: -0.02em;
+        }
+
+        .membership-card.premium .price-current {
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .price-discount {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--color-success);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .price-meta {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--color-text-muted);
+        }
+
+        .currency-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            color: var(--color-accent);
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        /* Features List */
+        .features-list {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--color-text);
+        }
+
+        .feature-item i {
+            margin-top: 0.2rem;
+            font-size: 0.875rem;
+            color: var(--color-success);
+            flex-shrink: 0;
+        }
+
+        .feature-item.not-included {
+            color: var(--color-text-muted);
+        }
+
+        .feature-item.not-included i {
+            color: var(--color-text-muted);
+            opacity: 0.3;
+        }
+
+        /* Card Actions */
+        .card-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: auto;
+        }
+
+        /* Elementos interactivos reactivan pointer-events */
+        .btn, a, button {
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.875rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--color-text);
+            color: var(--color-bg);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255,255,255,0.1);
+        }
+
+        .membership-card.premium .btn-primary {
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-light) 100%);
+            color: #000;
+        }
+
+        .membership-card.premium .btn-primary:hover {
+            box-shadow: 0 10px 30px rgba(201, 169, 98, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        /* Modal Styles - Sin scroll interno */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: auto;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: scale(0.95) translateY(20px);
+            transition: transform 0.3s ease;
+            max-height: none;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .modal-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--color-border);
+            color: var(--color-text-muted);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--color-text);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            flex: 1;
+        }
+
+        .benefit-category {
+            margin-bottom: 1.5rem;
+        }
+
+        .benefit-category:last-child {
+            margin-bottom: 0;
+        }
+
+        .benefit-cat-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--color-text-muted);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        .benefit-item i {
+            color: var(--color-success);
+            font-size: 0.875rem;
+        }
+
+        .benefit-item.not-included {
+            color: var(--color-text-muted);
+        }
+
+        .benefit-item.not-included i {
+            color: var(--color-text-muted);
+            opacity: 0.3;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--color-border);
+            background: rgba(255,255,255,0.02);
+        }
+
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            .memberships-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .membership-card {
+                padding: 1.25rem;
+            }
+
+            .membership-card.featured::after {
+                font-size: 0.6rem;
+                padding: 0.2rem 2.5rem;
+                right: -2.5rem;
+            }
+        }
+
+        /* Compact mode for very small screens */
+        @media (max-height: 700px) and (max-width: 768px) {
+            .wrapper {
+                padding: 1rem;
+            }
+
+            .card-header {
+                margin-bottom: 1rem;
+                padding-bottom: 1rem;
+            }
+
+            .features-list {
+                gap: 0.5rem;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .ambient-bg, .btn-secondary, .modal-overlay {
+                display: none !important;
+            }
+            
+            .membership-card {
+                break-inside: avoid;
+                border: 1px solid #ccc;
+            }
+        }
+
+        /* Page Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            pointer-events: auto;
+        }
+
+        .page-header h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--color-text) 0%, var(--color-accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-header p {
+            color: var(--color-text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .currency-notice {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(201, 169, 98, 0.1);
+            border: 1px solid rgba(201, 169, 98, 0.2);
+            color: var(--color-accent);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg"></div>
+
+    <div class="wrapper">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>Membresías Synthéseis</h1>
+            <p>Elige el plan perfecto para tu transformación. Todos incluyen acceso a nuestra plataforma de seguimiento médico.</p>
+            <div class="currency-notice">
+                <i class="fas fa-coins"></i>
+                <span>Precios en Pesos Mexicanos (MXN)</span>
+            </div>
+        </div>
+
+        <main class="memberships-grid">
+            
+            <!-- Basic -->
+            <article class="membership-card">
+                <div class="card-header">
+                    <div class="card-badge">
+                        <i class="fas fa-seedling"></i>
+                        <span>Inicio</span>
+                    </div>
+                    <h2 class="card-title">Synthéseis Basic</h2>
+                    <p class="card-subtitle">Acceso esencial a nuestros servicios base</p>
+                </div>
+
+                <div class="price-section">
+                    <div class="price-label">Inversión mensual</div>
+                    <div class="price-row">
+                        <span class="price-original">$500</span>
+                        <span class="price-current">$350</span>
+                        <span class="price-discount">30% OFF</span>
+                    </div>
+                    <div class="currency-badge">
+                        <i class="fas fa-coins"></i>
+                        <span>MXN</span>
+                    </div>
+                </div>
+
+                <div class="features-list">
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>INSULESTERON 300g mensual</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Análisis composición corporal</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>1 Asesoría vía Audiograma</span>
+                    </div>
+                    <div class="feature-item not-included">
+                        <i class="fas fa-circle"></i>
+                        <span>Formulación personalizada</span>
+                    </div>
+                    <div class="feature-item not-included">
+                        <i class="fas fa-circle"></i>
+                        <span>Aparatología facial</span>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <button class="btn btn-secondary" onclick="openModal('basic')">
+                        Ver detalles completos
+                    </button>
+                    <a href="https://wa.me/525535691939?text=QUIERO%20LA%20MEMBRES%C3%8DA%20SYNTH%C3%89SEIS%20BASIC" class="btn btn-primary" target="_blank">
+                        Comenzar ahora <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+
+            <!-- Unique (Featured) -->
+            <article class="membership-card featured">
+                <div class="card-header">
+                    <div class="card-badge">
+                        <i class="fas fa-star"></i>
+                        <span>Recomendado</span>
+                    </div>
+                    <h2 class="card-title">Synthéseis Unique</h2>
+                    <p class="card-subtitle">Experiencia personalizada completa</p>
+                </div>
+
+                <div class="price-section">
+                    <div class="price-label">Inversión mensual</div>
+                    <div class="price-row">
+                        <span class="price-original">$900</span>
+                        <span class="price-current">$650</span>
+                        <span class="price-discount">28% OFF</span>
+                    </div>
+                    <div class="currency-badge">
+                        <i class="fas fa-coins"></i>
+                        <span>MXN</span>
+                    </div>
+                </div>
+
+                <div class="features-list">
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Formulación personalizada</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>1 Sesión Aparatología Facial</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>2 Asesorías vía Audiograma</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Sitio Web de Seguimiento</span>
+                    </div>
+                    <div class="feature-item not-included">
+                        <i class="fas fa-circle"></i>
+                        <span>Sesiones transferibles</span>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <button class="btn btn-secondary" onclick="openModal('unique')">
+                        Ver detalles completos
+                    </button>
+                    <a href="https://wa.me/525535691939?text=QUIERO%20LA%20MEMBRES%C3%8DA%20SYNTH%C3%89SEIS%20UNIQUE" class="btn btn-primary" target="_blank">
+                        Comenzar ahora <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+
+            <!-- DX Básico -->
+            <article class="membership-card">
+                <div class="card-header">
+                    <div class="card-badge">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Diagnóstico</span>
+                    </div>
+                    <h2 class="card-title">DX Básico</h2>
+                    <p class="card-subtitle">Diagnóstico integral básico</p>
+                </div>
+
+                <div class="price-section">
+                    <div class="price-label">Inversión mensual</div>
+                    <div class="price-row">
+                        <span class="price-original">$1,000</span>
+                        <span class="price-current">$750</span>
+                        <span class="price-discount">25% OFF</span>
+                    </div>
+                    <div class="currency-badge">
+                        <i class="fas fa-coins"></i>
+                        <span>MXN</span>
+                    </div>
+                </div>
+
+                <div class="features-list">
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>INSULESTERON completo</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>3 Sesiones Aparatología</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Asesorías semanales</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Calculadoras y Test</span>
+                    </div>
+                    <div class="feature-item not-included">
+                        <i class="fas fa-circle"></i>
+                        <span>Sesiones transferibles</span>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <button class="btn btn-secondary" onclick="openModal('dxbasico')">
+                        Ver detalles completos
+                    </button>
+                    <a href="https://wa.me/525535691939?text=QUIERO%20LA%20MEMBRES%C3%8DA%20DX%20B%C3%81SICO" class="btn btn-primary" target="_blank">
+                        Comenzar ahora <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+
+            <!-- DX Premium -->
+            <article class="membership-card premium">
+                <div class="card-header">
+                    <div class="card-badge">
+                        <i class="fas fa-crown"></i>
+                        <span>Élite</span>
+                    </div>
+                    <h2 class="card-title">DX Premium</h2>
+                    <p class="card-subtitle">Experiencia premium sin límites</p>
+                </div>
+
+                <div class="price-section">
+                    <div class="price-label">Inversión mensual</div>
+                    <div class="price-row">
+                        <span class="price-original">$1,800</span>
+                        <span class="price-current">$1,200</span>
+                        <span class="price-discount">33% OFF</span>
+                    </div>
+                    <div class="currency-badge">
+                        <i class="fas fa-coins"></i>
+                        <span>MXN</span>
+                    </div>
+                </div>
+
+                <div class="features-list">
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Formulación personalizada</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>4 Sesiones transferibles</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>1 Sesión Crecimiento Capilar</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Dieta personalizada</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Todos los beneficios incluidos</span>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <button class="btn btn-secondary" onclick="openModal('dxpremium')">
+                        Ver detalles completos
+                    </button>
+                    <a href="https://wa.me/525535691939?text=QUIERO%20LA%20MEMBRES%C3%8DA%20DX%20PREMIUM" class="btn btn-primary" target="_blank">
+                        Comenzar ahora <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="benefitsModal" onclick="closeModalOnOverlay(event)">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Detalles de la membresía</h3>
+                <button class="modal-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Content injected via JS -->
+            </div>
+            <div class="modal-footer">
+                <a href="#" class="btn btn-primary" id="modalCta" target="_blank">
+                    Seleccionar esta membresía <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const memberships = {
+            basic: {
+                title: 'Synthéseis Basic',
+                cta: 'https://wa.me/525535691939?text=QUIERO%20LA%20MEMBRES%C3%8DA%20SYNTH%C3%89SEIS%20BASIC',
+                included: [
+                    { icon: 'fa-capsules', text: 'INSULESTERON 300g mensual' },
+                    { icon: 'fa-weight-scale', text: 'Análisis de Composición Corporal' },
+                    { icon: 'fa-headphones', text: '1 Asesoría vía Audiograma' },
+                    { icon: 'fa-credit-card', text: 'Tarjeta de Miembros' },
+                    { icon: 'fa-tint', text: 'Suero Oral' },
+                    { icon: 'fa-chart-line', text: 'Plan de Control Metabólico' },
+                    { icon: 'fa-utensils', text: 'Plan de Alimentación' }
+                ],
+                notIncluded: [
+                    { icon: 'fa-flask', text: 'Formulación Personalizada' },
+                    { icon: 'fa-spa', text: 'Aparatología Facial' },
+                    { icon: 'fa-laptop', text: 'Sitio Web de Seguimiento' },
+                    { icon: 'fa-calculator', text: 'Calculadoras y Test' }
+                ]
+            },
+            unique: {
+                title: 'Synthéseis Unique',
+                cta: 'https://wa.me/525535691939?text=QUIERO%20LA%20MEMBRES%C3%8DA%20SYNTH%C3%89SEIS%20UNIQUE',
+                included: [
+                    { icon: 'fa-flask', text: 'Formulación Personalizada' },
+                    { icon: 'fa-spa', text: '1 Sesión Aparatología Facial' },
+                    { icon: 'fa-weight-scale', text: 'Análisis de Composición Corporal' },
+                    { icon: 'fa-headphones', text: '2 Asesorías vía Audiograma' },
+                    { icon: 'fa-calculator', text: 'Calculadoras y Test' },
+                    { icon: 'fa-laptop', text: 'Sitio Web de Seguimiento' },
+                    { icon: 'fa-credit-card', text: 'Tarjeta de Miembros' },
+                    { icon: 'fa-tint', text: 'Suero Oral' },
+                    { icon: 'fa-chart-line', text: 'Plan de Control Metabólico' },
+                    { icon: 'fa-utensils', text: 'Plan de Alimentación' }
+                ],
+                notIncluded: [
+                    { icon: 'fa-spa', text: 'Sesiones transferibles' },
+                    { icon: 'fa-seedling', text: 'Crecimiento Capilar' }
+                ]
+            },
+            dxbasico: {
+                title: 'DX Básico',
+                cta: 'https://wa.me/525535691939?text=QUIERO%20LA%20MEMBRES%C3%8DA%20DX%20B%C3%81SICO',
+                included: [
+                    { icon: 'fa-capsules', text: 'INSULESTERON completo' },
+                    { icon: 'fa-spa', text: '3 Sesiones Aparatología Facial' },
+                    { icon: 'fa-weight-scale', text: 'Análisis de Composición Corporal' },
+                    { icon: 'fa-headphones', text: 'Asesorías Semanales Audiograma' },
+                    { icon: 'fa-calculator', text: 'Calculadoras y Test' },
+                    { icon: 'fa-laptop', text: 'Sitio Web de Seguimiento' },
+                    { icon: 'fa-credit-card', text: 'Tarjeta de Miembros' },
+                    { icon: 'fa-tint', text: 'Suero Oral' },
+                    { icon: 'fa-chart-line', text: 'Plan de Control Metabólico' },
+                    { icon: 'fa-utensils', text: 'Plan de Alimentación' }
+                ],
+                notIncluded: [
+                    { icon: 'fa-spa', text: 'Sesiones transferibles' },
+                    { icon: 'fa-seedling', text: 'Crecimiento Capilar' },
+                    { icon: 'fa-apple-alt', text: 'Dieta Personalizada' }
+                ]
+            },
+            dxpremium: {
+                title: 'DX Premium',
+                cta: 'https://wa.me/525535691939?text=QUIERO%20LA%20MEMBRES%C3%8DA%20DX%20PREMIUM',
+                included: [
+                    { icon: 'fa-flask', text: 'Formulación Personalizada' },
+                    { icon: 'fa-spa', text: '4 Sesiones Aparatología (Transferibles)' },
+                    { icon: 'fa-seedling', text: '1 Sesión Crecimiento Capilar' },
+                    { icon: 'fa-weight-scale', text: 'Análisis de Composición Corporal' },
+                    { icon: 'fa-apple-alt', text: 'Dieta Personalizada' },
+                    { icon: 'fa-headphones', text: 'Asesorías Semanales Audiograma' },
+                    { icon: 'fa-calculator', text: 'Calculadoras y Test' },
+                    { icon: 'fa-laptop', text: 'Sitio Web de Seguimiento' },
+                    { icon: 'fa-credit-card', text: 'Tarjeta de Miembros VIP' },
+                    { icon: 'fa-tint', text: 'Suero Oral' },
+                    { icon: 'fa-chart-line', text: 'Plan de Control Metabólico' },
+                    { icon: 'fa-utensils', text: 'Plan de Alimentación' }
+                ],
+                notIncluded: []
+            }
+        };
+
+        function openModal(type) {
+            const modal = document.getElementById('benefitsModal');
+            const title = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+            const cta = document.getElementById('modalCta');
+            
+            const data = memberships[type];
+            
+            title.textContent = data.title;
+            cta.href = data.cta;
+            
+            let html = '';
+            
+            if (data.included.length > 0) {
+                html += '<div class="benefit-category">';
+                html += '<div class="benefit-cat-title">Incluido en tu plan</div>';
+                data.included.forEach(item => {
+                    html += `
+                        <div class="benefit-item">
+                            <i class="fas ${item.icon}"></i>
+                            <span>${item.text}</span>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+            
+            if (data.notIncluded.length > 0) {
+                html += '<div class="benefit-category">';
+                html += '<div class="benefit-cat-title">No incluido</div>';
+                data.notIncluded.forEach(item => {
+                    html += `
+                        <div class="benefit-item not-included">
+                            <i class="fas ${item.icon}"></i>
+                            <span>${item.text}</span>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+            
+            body.innerHTML = html;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('benefitsModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function closeModalOnOverlay(event) {
+            if (event.target === event.currentTarget) {
+                closeModal();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
